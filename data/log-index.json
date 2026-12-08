@@ -646,6 +646,18 @@
       "tier": "referenced"
     },
     {
+      "calculation_id": "c512-dzp-16f-gamma-g0w0-20261208",
+      "path": "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/logs/abacus-running-scf.log",
+      "sha256": "c8b0d779bab2f4c41902d13b2591611adad8d0cc2c2c9c70fc41da8554b7494b",
+      "label": "abacus-running-scf.log"
+    },
+    {
+      "calculation_id": "c512-dzp-16f-gamma-g0w0-20261208",
+      "path": "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/logs/scheduler-accounting.txt",
+      "sha256": "7b019a2a8c4c50ae91e3bca3aee5fa9fe88b2ea84380a38847cb3eb2e5e06918",
+      "label": "scheduler-accounting.txt"
+    },
+    {
       "calculation_id": "c512-gamma-g0w0-20260519",
       "path": "data/calculations/3d/C/c512-gamma-g0w0-20260519/logs/slurm-1817756.out",
       "sha256": "e2ab615d52b4d36504136148cbea630d75cdcb5d71b34c463effcc8b777c6b83",

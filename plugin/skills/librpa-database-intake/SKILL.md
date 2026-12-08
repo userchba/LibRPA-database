@@ -102,7 +102,7 @@ when preparing a contributor PR):
    the descriptive-name and provenance fields. Use `transformation: "none"`
    for byte-preserved files and describe any redaction otherwise.
 4. Regenerate every generated artifact with the scripts (never hand-edit):
-   `library.py --write-catalog`, `build_indexes.py --write`,
+   `library.py --write-catalog`, `build_catalog.py`, `build_indexes.py --write`,
    `export_missing_evidence.py --write`, then copy
    `database/archive-completeness.json` to the repository root.
 5. Run the full local gate chain (see "CI pipeline") — all must pass.
@@ -151,9 +151,12 @@ gh pr create --repo AroundPeking/LibRPA-database --base main   --title "Add <cas
 ## Record types
 
 - `band`: numerical band data, a provenance-linked figure, scoped gap properties.
-- `large_system_gw`: complete finite QP table, sampled-grid observable,
-  completion log, atom/state counts, runtime/resources, explicit
-  auxiliary-basis provenance; no band figure required or invented.
+- `large_system_gw`: complete finite QP table for the reported state range,
+  sampled-grid observable, completion log, atom/state counts, runtime/resources,
+  and explicit auxiliary-basis provenance. For a selected window, use
+  `workflow.qp_state_window: {first, last}` with the original inclusive state
+  indices. Preserve every row in that range and keep the archived state count
+  distinct from the AO count. State the range in the property definition.
 - `rpa_energy`: complete q/frequency aggregation, finite correlation energy,
   completion evidence.
 - `reader_conversion`: separately approved conversion provenance, converter
@@ -179,10 +182,14 @@ gh pr create --repo AroundPeking/LibRPA-database --base main   --title "Add <cas
 - `summary`: `observable`, `value`, `unit`, `gap_definition` as applicable
 - `source`: `collection`, optional `repository`
 
-Performance and cluster fields: `cluster_label`, `accelerators`
-(`{type, per_node, total}`), `nodes`, `cpus`, `elapsed_seconds`,
-`accelerator_label`, and `structure_identity` (SHA-256 fingerprint used for
-same-structure comparison across records).
+The `performance` object uses `wall_time_seconds`, `nodes`, `mpi_ranks`,
+`omp_threads_per_rank`, and same-record `evidence`. Optional `cluster_label`,
+`accelerator_label`, and integer `accelerators` describe the hardware.
+Use `properties` with `category: "performance"` for stage timings and sampled
+peaks. Keep the driver timer distinct from scheduler elapsed time. For memory
+traces, archive the sampled series and declare each image with
+`scientific_role: "performance_memory_trace"` and the source paths. Document
+the actual sample period and whether the metric is per node or per device.
 
 ## Path sanitization — critical
 
@@ -230,7 +237,7 @@ python3 scripts/library.py --write-catalog          # database/data.json
 python3 scripts/build_indexes.py --write            # data/log-index.json
 python3 scripts/export_missing_evidence.py --write  # database/missing-evidence.html
 cp database/archive-completeness.json archive-completeness.json
-python3 scripts/build_catalog.py                    # optional: database/catalog/ fast-load copy (Publish rebuilds it)
+python3 scripts/build_catalog.py                    # tracked database/catalog/ fast-load copies used by tests
 python3 scripts/library.py --check-catalog
 python3 scripts/build_indexes.py --check
 ```

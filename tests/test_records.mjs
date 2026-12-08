@@ -621,6 +621,13 @@ test("large-system GW renders sampled-grid results and performance without inven
   assert.match(html, /18:42:46/);
   assert.match(html, /PCA with threshold 0\.0001/);
   assert.doesNotMatch(html, /Electronic bands|0 figures|plotting reference/);
+
+  record.workflow.qp_state_window = { first: 244, last: 2048 };
+  record.files.figures = [{ path: "data/calculations/3d/C/c512/figures/memory.png", scientific_role: "performance_memory_trace" }];
+  const benchmark = renderMaterial(record, []);
+  assert.match(benchmark, /Archived QP state range<\/strong> 244–2048/);
+  assert.match(benchmark, /Memory sampling<\/h3><div class="figure-grid">.*<img[^>]+memory\.png/);
+  assert.doesNotMatch(benchmark, /Electronic bands|plotting reference/);
 });
 
 test("reader conversion is clearly separated from RPA and GW results", () => {
@@ -973,8 +980,8 @@ test("catalog method chips keep the method-dft class for every mean-field functi
       assert.ok(["DFT", "PBE", "LDA", "GGA", "PBEsol", "SCAN", "HSE"].includes(text), `${record.id}: unexpected chip text ${text}`);
     }
   }
-  assert.equal(catalog.calculations.filter(record => record.functional === "PBE").length, 140);
-  assert.equal(catalog.calculations.filter(record => methodNames(record).includes("PBE")).length, 141);
+  assert.equal(catalog.calculations.filter(record => record.functional === "PBE").length, 141);
+  assert.equal(catalog.calculations.filter(record => methodNames(record).includes("PBE")).length, 142);
   assert.equal(catalog.calculations.filter(record => methodNames(record).includes("DFT")).length, 0);
   assert.equal(catalog.calculations.filter(record => methodNames(record).includes("EXX")).length, 103);
   const rpaChips = catalog.calculations.filter(record => methodNames(record).includes("RPA"));
