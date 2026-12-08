@@ -639,6 +639,14 @@ test("large-system GW renders sampled-grid results and performance without inven
   record.properties.push({ category: "performance", key: "wc_estimated_fp64_rate", value: 0.428597229, unit: "TFLOP/s/DCU", status: "reported" });
   const fp64 = renderMaterial(record, []);
   assert.match(fp64, /FP64 throughput comparison/);
+  assert.match(fp64, /Each assigned DCU counts as one GPU\./);
+  for (const label of ["LibRPA estimate", "Nominal FP64 peak", "Measured DGEMM"]) {
+    assert.ok(fp64.includes(`<th scope="col">${label}<br><span class="table-unit">(TFLOP/s/GPU)</span></th>`));
+  }
+  const cpuRecord = structuredClone(record);
+  cpuRecord.performance.fp64_comparison.unit = "GFLOP/s/core";
+  cpuRecord.properties.find(property => property.key === "wc_estimated_fp64_rate").unit = "GFLOP/s/core";
+  assert.ok(renderMaterial(cpuRecord, []).includes('<th scope="col">LibRPA estimate<br><span class="table-unit">(GFLOP/s/core)</span></th>'));
   assert.doesNotMatch(fp64, /Modeled work \(TFLOP\)|Total of listed stages/);
   assert.match(fp64, /<th scope="row">Wc<\/th><td>0\.429<\/td><td>6\.963<\/td><td>4\.897<\/td><td>6\.16%<\/td><td>8\.75%<\/td>/);
   assert.match(fp64, /href="\.\.\/data\/calculations\/3d\/C\/c512\/results\/dgemm-reference\.md">Benchmark method and evidence/);

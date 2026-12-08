@@ -198,7 +198,11 @@ function renderFp64Comparison(record) {
   const evidence = url ? ` <a href="${esc(url)}">Benchmark method and evidence</a>` : "";
   const workNote = showWork ? " Modeled work counts FP64 operations across all assigned resources (1 TFLOP = 10¹² operations)." : "";
   const workHeader = showWork ? '<th scope="col">Modeled work (TFLOP)</th>' : "";
-  return `<h3 class="subheading">FP64 throughput comparison</h3><p class="definition-note">Rates in ${esc(comparison.unit)}. LibRPA rates use full stage wall time.${workNote}${dgemm?.label ? ` DGEMM reference: ${esc(dgemm.label)}.` : ""}${evidence}</p><div class="property-table-wrap"><table class="property-table"><thead><tr><th scope="col">Stage</th>${workHeader}<th scope="col">LibRPA estimate</th><th scope="col">Nominal FP64 peak</th><th scope="col">Measured DGEMM</th><th scope="col">Share of nominal peak</th><th scope="col">Share of measured DGEMM</th></tr></thead><tbody>${body}</tbody>${footer}</table></div>`;
+  const isDcu = comparison.unit === "TFLOP/s/DCU";
+  const rateUnit = isDcu ? "TFLOP/s/GPU" : comparison.unit;
+  const rateHeader = label => `<th scope="col">${label}${rateUnit ? `<br><span class="table-unit">(${esc(rateUnit)})</span>` : ""}</th>`;
+  const deviceNote = isDcu ? " Each assigned DCU counts as one GPU." : "";
+  return `<h3 class="subheading">FP64 throughput comparison</h3><p class="definition-note">LibRPA rates use full stage wall time.${deviceNote}${workNote}${dgemm?.label ? ` DGEMM reference: ${esc(dgemm.label)}.` : ""}${evidence}</p><div class="property-table-wrap"><table class="property-table"><thead><tr><th scope="col">Stage</th>${workHeader}${rateHeader("LibRPA estimate")}${rateHeader("Nominal FP64 peak")}${rateHeader("Measured DGEMM")}<th scope="col">Share of nominal peak</th><th scope="col">Share of measured DGEMM</th></tr></thead><tbody>${body}</tbody>${footer}</table></div>`;
 }
 
 export function renderMaterial(record, sets, allRecords = [], { cite = false } = {}) {
