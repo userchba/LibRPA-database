@@ -639,10 +639,30 @@ test("large-system GW renders sampled-grid results and performance without inven
   record.properties.push({ category: "performance", key: "wc_estimated_fp64_rate", value: 0.428597229, unit: "TFLOP/s/DCU", status: "reported" });
   const fp64 = renderMaterial(record, []);
   assert.match(fp64, /FP64 throughput comparison/);
+  assert.doesNotMatch(fp64, /Modeled work \(TFLOP\)|Total of listed stages/);
   assert.match(fp64, /<th scope="row">Wc<\/th><td>0\.429<\/td><td>6\.963<\/td><td>4\.897<\/td><td>6\.16%<\/td><td>8\.75%<\/td>/);
   assert.match(fp64, /href="\.\.\/data\/calculations\/3d\/C\/c512\/results\/dgemm-reference\.md">Benchmark method and evidence/);
   delete record.performance.fp64_comparison.dgemm_reference;
   assert.match(renderMaterial(record, []), /<td>6\.963<\/td><td>—<\/td><td>6\.16%<\/td><td>—<\/td>/);
+
+  const stages = record.performance.fp64_comparison.stages;
+  stages[0].work_key = "wc_modeled_fp64_work";
+  stages.push({ label: "EXX", rate_key: "exx_estimated_fp64_rate", work_key: "exx_modeled_fp64_work" });
+  record.properties.push(
+    { category: "performance", key: "wc_modeled_fp64_work", value: 4183.842712365738, unit: "TFLOP", status: "reported" },
+    { category: "performance", key: "exx_modeled_fp64_work", value: 340.086173466624, unit: "TFLOP", status: "reported" },
+  );
+  const withWork = renderMaterial(record, []);
+  assert.match(withWork, /Modeled work \(TFLOP\)/);
+  assert.match(withWork, /<th scope="row">Wc<\/th><td>4,183\.84<\/td><td>0\.429<\/td>/);
+  assert.match(withWork, /<th scope="row">EXX<\/th><td>340\.09<\/td><td>—<\/td>/);
+  assert.match(withWork, /<tfoot><tr><th scope="row">Total of listed stages<\/th><td><strong>4,523\.93<\/strong>/);
+
+  record.properties.at(-1).status = "failed";
+  assert.doesNotMatch(renderMaterial(record, []), /Total of listed stages/);
+  record.properties.at(-1).status = "reported";
+  record.properties.at(-1).unit = "TFLOP/s/DCU";
+  assert.doesNotMatch(renderMaterial(record, []), /Total of listed stages/);
 });
 
 test("reader conversion is clearly separated from RPA and GW results", () => {

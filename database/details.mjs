@@ -165,22 +165,40 @@ function renderFp64Comparison(record) {
   const comparison = record.performance?.fp64_comparison;
   if (!Array.isArray(comparison?.stages)) return "";
   const positive = value => Number.isFinite(value) && value > 0;
+  const hasWork = value => Number.isFinite(value) && value >= 0;
   const rate = value => Number.isFinite(value) ? value.toFixed(3) : "—";
-  const ratio = (value, reference) => positive(reference) ? `${(100 * value / reference).toFixed(2)}%` : "—";
+  const ratio = (value, reference) => Number.isFinite(value) && positive(reference) ? `${(100 * value / reference).toFixed(2)}%` : "—";
   const nominal = comparison.nominal_peak;
   const dgemm = comparison.dgemm_reference;
   const modeled = new Map((record.properties || []).filter(item => item.category === "performance" &&
-    item.unit === comparison.unit && item.status !== "failed").map(item => [item.key, item.value]));
-  const rows = comparison.stages.flatMap(stage => {
-    const value = modeled.get(stage.rate_key);
-    if (!Number.isFinite(value)) return [];
-    return [`<tr><th scope="row">${esc(stage.label)}</th><td>${rate(value)}</td><td>${rate(nominal)}</td><td>${rate(dgemm?.value)}</td><td>${ratio(value, nominal)}</td><td>${ratio(value, dgemm?.value)}</td></tr>`];
-  });
+    item.status !== "failed").map(item => [item.key, item]));
+  const valueIn = (key, unit) => {
+    const property = modeled.get(key);
+    return property?.unit === unit ? property?.value : undefined;
+  };
+  const rows = comparison.stages.map(stage => ({
+    label: stage.label,
+    value: valueIn(stage.rate_key, comparison.unit),
+    work: valueIn(stage.work_key, "TFLOP"),
+  })).filter(row => Number.isFinite(row.value) || hasWork(row.work));
   if (!rows.length) return "";
+  const showWork = comparison.stages.some(stage => stage.work_key);
+  const workFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const body = rows.map(({ label, value, work }) => {
+    const workCell = showWork ? `<td>${hasWork(work) ? workFormat.format(work) : "—"}</td>` : "";
+    return `<tr><th scope="row">${esc(label)}</th>${workCell}<td>${rate(value)}</td><td>${rate(nominal)}</td><td>${rate(dgemm?.value)}</td><td>${ratio(value, nominal)}</td><td>${ratio(value, dgemm?.value)}</td></tr>`;
+  }).join("");
+  let footer = "";
+  if (showWork && rows.length === comparison.stages.length && rows.every(row => hasWork(row.work))) {
+    const total = rows.reduce((sum, row) => sum + row.work, 0);
+    footer = `<tfoot><tr><th scope="row">Total of listed stages</th><td><strong>${workFormat.format(total)}</strong></td><td colspan="5"></td></tr></tfoot>`;
+  }
   const file = filesByPath(record).get(comparison.evidence);
   const url = file && fileUrl(file);
   const evidence = url ? ` <a href="${esc(url)}">Benchmark method and evidence</a>` : "";
-  return `<h3 class="subheading">FP64 throughput comparison</h3><p class="definition-note">Rates in ${esc(comparison.unit)}. LibRPA rates use full stage wall time.${dgemm?.label ? ` DGEMM reference: ${esc(dgemm.label)}.` : ""}${evidence}</p><div class="property-table-wrap"><table class="property-table"><thead><tr><th scope="col">Stage</th><th scope="col">LibRPA estimate</th><th scope="col">Nominal FP64 peak</th><th scope="col">Measured DGEMM</th><th scope="col">Share of nominal peak</th><th scope="col">Share of measured DGEMM</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  const workNote = showWork ? " Modeled work counts FP64 operations across all assigned resources (1 TFLOP = 10¹² operations)." : "";
+  const workHeader = showWork ? '<th scope="col">Modeled work (TFLOP)</th>' : "";
+  return `<h3 class="subheading">FP64 throughput comparison</h3><p class="definition-note">Rates in ${esc(comparison.unit)}. LibRPA rates use full stage wall time.${workNote}${dgemm?.label ? ` DGEMM reference: ${esc(dgemm.label)}.` : ""}${evidence}</p><div class="property-table-wrap"><table class="property-table"><thead><tr><th scope="col">Stage</th>${workHeader}<th scope="col">LibRPA estimate</th><th scope="col">Nominal FP64 peak</th><th scope="col">Measured DGEMM</th><th scope="col">Share of nominal peak</th><th scope="col">Share of measured DGEMM</th></tr></thead><tbody>${body}</tbody>${footer}</table></div>`;
 }
 
 export function renderMaterial(record, sets, allRecords = [], { cite = false } = {}) {

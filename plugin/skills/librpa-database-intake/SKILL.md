@@ -210,6 +210,13 @@ comparison table, declare `performance.fp64_comparison` with `unit`,
 `nominal_peak`, an optional `dgemm_reference` object (`label` and `value`),
 same-record `evidence`, and `stages` entries with `label` and `rate_key`
 pointing to those properties. The ratios use the recorded application rate.
+Report total modeled FP64 work for each stage across all assigned resources
+as a `performance` property with unit `TFLOP` (10¹² operations) and reference
+it with `stages[].work_key`. Archive the operation count for the algorithm
+actually run, including its coverage and exclusions. When comparing optimized
+variants, recalculate work using each variant's operations under the same
+counting convention. The table sums the listed stages when every stage has a
+valid count.
 
 ## Path sanitization — critical
 

@@ -51475,19 +51475,23 @@
           "stages": [
             {
               "label": "χ₀",
-              "rate_key": "chi0_estimated_fp64_rate"
+              "rate_key": "chi0_estimated_fp64_rate",
+              "work_key": "chi0_modeled_fp64_work"
             },
             {
               "label": "EXX",
-              "rate_key": "exx_estimated_fp64_rate"
+              "rate_key": "exx_estimated_fp64_rate",
+              "work_key": "exx_modeled_fp64_work"
             },
             {
               "label": "Wc",
-              "rate_key": "wc_estimated_fp64_rate"
+              "rate_key": "wc_estimated_fp64_rate",
+              "work_key": "wc_modeled_fp64_work"
             },
             {
               "label": "Σc",
-              "rate_key": "sigc_estimated_fp64_rate"
+              "rate_key": "sigc_estimated_fp64_rate",
+              "work_key": "sigc_modeled_fp64_work"
             }
           ],
           "unit": "TFLOP/s/DCU"
@@ -51776,6 +51780,62 @@
           "status": "reported",
           "unit": "%",
           "value": 5.833788
+        },
+        {
+          "category": "performance",
+          "definition": "Modeled FP64 operations for this phase summed over all 16 assigned DCUs. See the workload model for included and omitted operations.",
+          "evidence": [
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-phase-estimates.csv",
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-work-model.md"
+          ],
+          "key": "chi0_modeled_fp64_work",
+          "label": "χ₀ total modeled FP64 work",
+          "method": "FP64 operation-count model",
+          "status": "reported",
+          "unit": "TFLOP",
+          "value": 5441.378775465984
+        },
+        {
+          "category": "performance",
+          "definition": "Modeled FP64 operations for this phase summed over all 16 assigned DCUs. See the workload model for included and omitted operations.",
+          "evidence": [
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-phase-estimates.csv",
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-work-model.md"
+          ],
+          "key": "exx_modeled_fp64_work",
+          "label": "EXX total modeled FP64 work",
+          "method": "FP64 operation-count model",
+          "status": "reported",
+          "unit": "TFLOP",
+          "value": 340.086173466624
+        },
+        {
+          "category": "performance",
+          "definition": "Modeled FP64 operations for this phase summed over all 16 assigned DCUs. See the workload model for included and omitted operations.",
+          "evidence": [
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-phase-estimates.csv",
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-work-model.md"
+          ],
+          "key": "wc_modeled_fp64_work",
+          "label": "Wc total modeled FP64 work",
+          "method": "FP64 operation-count model",
+          "status": "reported",
+          "unit": "TFLOP",
+          "value": 4183.842712365738
+        },
+        {
+          "category": "performance",
+          "definition": "Modeled FP64 operations for this phase summed over all 16 assigned DCUs. See the workload model for included and omitted operations.",
+          "evidence": [
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-phase-estimates.csv",
+            "data/calculations/3d/C/c512-dzp-16f-gamma-g0w0-20261208/results/fp64-work-model.md"
+          ],
+          "key": "sigc_modeled_fp64_work",
+          "label": "Σc total modeled FP64 work",
+          "method": "FP64 operation-count model",
+          "status": "reported",
+          "unit": "TFLOP",
+          "value": 10882.757550931969
         }
       ],
       "record_type": "large_system_gw",
