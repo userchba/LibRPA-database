@@ -190,6 +190,9 @@ peaks. Keep the driver timer distinct from scheduler elapsed time. For memory
 traces, archive the sampled series and declare each image with
 `scientific_role: "performance_memory_trace"` and the source paths. Document
 the actual sample period and whether the metric is per node or per device.
+For clock-aligned multi-node traces, retain missing ticks in the archive and
+state the complete-tick count and whether the plotted maximum requires all
+assigned resources. Distinguish a job cgroup high-water mark from rank RSS.
 For modeled FP64 throughput, archive the operation count, wall-time scope,
 device count, and nominal per-device peak with its hardware assumptions.
 Label the values as estimates and identify assumptions separately from
